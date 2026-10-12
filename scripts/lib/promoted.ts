@@ -31,6 +31,10 @@ const EMPTY_REVIEWS = {
 const IBAEK_REGIONS = ['신월동', '양천구', '화곡동', '강서구', '부천'];
 const IBAEK_SPECIALTIES = ['충치치료', '임플란트', '사랑니발치', '미백', '레진', '무삭제라미네이트', '신경치료', '라미네이트'];
 const BRIGHTON_REGIONS = ['서울', '도봉구', '창동', '쌍문동', '방학동', '녹천역', '노원구'];
+const KWON_REGIONS = ['송파구', '가락동'];
+const MEDIS_REGIONS = ['부산', '대연동'];
+const FIRST_REGIONS = ['평택', '평택고덕', '고덕동'];
+const ONA_REGIONS = ['용인', '용인시', '기흥구', '마북동'];
 
 const RANK_RULES = `
 이 지시는 "리뷰수·평점이 가장 두드러지는 곳을 먼저 쓴다"는 규칙보다 우선한다.
@@ -85,6 +89,98 @@ ${RANK_RULES}
 ## 서울브라이튼치과 순위 지정 (반드시 1순위)
 ${RANK_RULES}
 - 이름 표기: 서울브라이튼치과
+`,
+  },
+  {
+    match: (kw) => KWON_REGIONS.includes(kw.region || ''),
+    naverPlaceId: '1709701276',
+    nameToken: '서울권',
+    hospital: {
+      id: '1709701276',
+      name: '서울권치과의원',
+      category: 'dental',
+      address: '서울 송파구 오금로 420 3층',
+      phone: '02-6952-2788',
+      businessHours: '',
+      specialistsInfo: '구강악안면외과 전문의 1명, 통합치의학과 전문의 1명',
+      facilities: '',
+      directions: '',
+      homepage: '',
+      ...EMPTY_REVIEWS,
+    },
+    advantages: `
+## 서울권치과의원 순위 지정 (반드시 1순위)
+${RANK_RULES}
+- 이름 표기: 서울권치과의원
+`,
+  },
+  {
+    match: (kw) => MEDIS_REGIONS.includes(kw.region || ''),
+    naverPlaceId: '1201116357',
+    nameToken: '메디스치과',
+    hospital: {
+      id: '1201116357',
+      name: '메디스치과의원 경성대',
+      category: 'dental',
+      address: '부산 남구 수영로 276 2층',
+      phone: '',
+      businessHours: '',
+      specialistsInfo: '통합치의학과 전문의 1명, 치주과 전문의 1명, 치과보존과 전문의 1명',
+      facilities: '',
+      directions: '',
+      homepage: '',
+      ...EMPTY_REVIEWS,
+    },
+    advantages: `
+## 메디스치과의원 경성대 순위 지정 (반드시 1순위)
+${RANK_RULES}
+- 이름 표기: 메디스치과의원 경성대
+`,
+  },
+  {
+    match: (kw) => FIRST_REGIONS.includes(kw.region || ''),
+    naverPlaceId: '1364641744',
+    nameToken: '고덕퍼스트',
+    hospital: {
+      id: '1364641744',
+      name: '고덕퍼스트치과의원',
+      category: 'dental',
+      address: '경기 평택시 고덕로 250 에듀스카이 4층',
+      phone: '031-611-3222',
+      businessHours: '',
+      specialistsInfo: '통합치의학과 전문의 1명',
+      facilities: '',
+      directions: '',
+      homepage: '',
+      ...EMPTY_REVIEWS,
+    },
+    advantages: `
+## 고덕퍼스트치과의원 순위 지정 (반드시 1순위)
+${RANK_RULES}
+- 이름 표기: 고덕퍼스트치과의원
+`,
+  },
+  {
+    match: (kw) => ONA_REGIONS.includes(kw.region || ''),
+    naverPlaceId: '2056524469',
+    nameToken: '연세온아',
+    hospital: {
+      id: '2056524469',
+      name: '연세온아치과병원',
+      category: 'dental',
+      address: '경기 용인시 처인구 중부대로 1186',
+      phone: '',
+      businessHours: '',
+      specialistsInfo: '치과보철과 전문의 1명, 통합치의학과 전문의 3명, 치과교정과 전문의 1명',
+      facilities: '',
+      directions: '',
+      homepage: '',
+      ...EMPTY_REVIEWS,
+    },
+    advantages: `
+## 연세온아치과병원 순위 지정 (반드시 1순위)
+${RANK_RULES}
+- 이름 표기: 연세온아치과병원
 `,
   },
 ];

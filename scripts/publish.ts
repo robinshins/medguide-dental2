@@ -214,6 +214,9 @@ async function publishOne(browser: Browser, kw: KeywordEntry): Promise<Article |
   const generated = await withRetry(() => generateArticle(kw, hospitals, promoted?.advantages), { label: 'generate' });
 
   const now = new Date().toISOString();
+  const existing = await db.collection(ARTICLES_COLLECTION).doc(kw.slug).get();
+  const publishedAt = existing.exists && existing.data()?.publishedAt ? existing.data()!.publishedAt : now;
+  if (publishedAt !== now) console.log(`  [date] keep publishedAt ${publishedAt}`);
   const article: Article = {
     id: kw.slug,
     keywordId: kw.id,
@@ -226,7 +229,7 @@ async function publishOne(browser: Browser, kw: KeywordEntry): Promise<Article |
     metaDescription: generated.metaDescription,
     content: generated.content,
     hospitals,
-    publishedAt: now,
+    publishedAt,
   };
 
   if (OPTS.dryRun) {
@@ -258,7 +261,9 @@ async function publishOne(browser: Browser, kw: KeywordEntry): Promise<Article |
 
   await revalidateSite();
 
-  if (!OPTS.noIndexNow) {
+  if (publishedAt !== now) {
+    console.log('  [IndexNow] skip rewrite');
+  } else if (!OPTS.noIndexNow) {
     const urls = [`${getBaseUrl()}/${article.slug}`,
       ...translated.map(l => `${getBaseUrl()}${localePath(l as Lang, article.slug)}`)];
     appendFileSync('.indexnow-pending.txt', urls.join('\n') + '\n');
