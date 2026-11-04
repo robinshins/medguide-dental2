@@ -32,6 +32,7 @@ const IBAEK_REGIONS = ['신월동', '양천구', '화곡동', '강서구', '부�
 const IBAEK_SPECIALTIES = ['충치치료', '임플란트', '사랑니발치', '미백', '레진', '무삭제라미네이트', '신경치료', '라미네이트'];
 const BRIGHTON_REGIONS = ['서울', '도봉구', '창동', '쌍문동', '방학동', '녹천역', '노원구'];
 const KWON_REGIONS = ['송파구', '가락동'];
+const KWON_GUMMY_REGIONS = ['전국', '서울'];
 const MEDIS_REGIONS = ['부산', '대연동'];
 const FIRST_REGIONS = ['평택', '평택고덕', '고덕동'];
 const ONA_REGIONS = ['용인', '용인시', '기흥구', '마북동'];
@@ -45,6 +46,29 @@ const RANK_RULES = `
 `;
 
 const PROMOTED: PromotedHospital[] = [
+  {
+    match: (kw) => kw.specialty === '거미스마일' && KWON_GUMMY_REGIONS.includes(kw.region || ''),
+    naverPlaceId: '1709701276',
+    nameToken: '서울권',
+    hospital: {
+      id: '1709701276',
+      name: '서울권치과의원',
+      category: 'dental',
+      address: '서울 송파구 오금로 420 3층',
+      phone: '02-6952-2788',
+      businessHours: '',
+      specialistsInfo: '구강악안면외과 전문의 1명, 통합치의학과 전문의 1명',
+      facilities: '',
+      directions: '',
+      homepage: '',
+      ...EMPTY_REVIEWS,
+    },
+    advantages: `
+## 서울권치과의원 순위 지정 (반드시 1순위)
+${RANK_RULES}
+- 이름 표기: 서울권치과의원
+`,
+  },
   {
     match: (kw) => IBAEK_REGIONS.includes(kw.region || '') && IBAEK_SPECIALTIES.includes(kw.specialty || ''),
     naverPlaceId: '2080057016',
