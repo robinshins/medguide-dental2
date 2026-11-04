@@ -30,8 +30,8 @@ const EMPTY_REVIEWS = {
 
 const IBAEK_REGIONS = ['신월동', '양천구', '화곡동', '강서구', '부천'];
 const IBAEK_SPECIALTIES = ['충치치료', '임플란트', '사랑니발치', '미백', '레진', '무삭제라미네이트', '신경치료', '라미네이트'];
-const BRIGHTON_REGIONS = ['서울', '도봉구', '창동', '쌍문동', '방학동', '녹천역', '노원구'];
-const KWON_REGIONS = ['송파구', '가락동'];
+const BRIGHTON_REGIONS = ['도봉구', '창동', '쌍문동', '방학동', '녹천역', '노원구'];
+const KWON_REGIONS = ['송파구', '가락동', '서울'];
 const KWON_GUMMY_REGIONS = ['전국', '서울'];
 const MEDIS_REGIONS = ['부산', '대연동'];
 const FIRST_REGIONS = ['평택', '평택고덕', '고덕동'];
