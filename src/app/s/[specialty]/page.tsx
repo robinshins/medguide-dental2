@@ -3,7 +3,7 @@ import { getBaseUrl } from '@/lib/site-url';
 import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SITE } from '@/lib/site.config';
-import { getArticles } from '@/lib/articles';
+import { allListedSpecialties, getArticles } from '@/lib/articles';
 import ArticleGrid from '@/app/components/ArticleGrid';
 
 interface PageProps {
@@ -16,11 +16,11 @@ export const revalidate = 21600;
 const baseUrl = getBaseUrl();
 
 function findSpecialty(slug: string) {
-  return SITE.specialties.find(s => (s.slug || 'general') === slug) ?? null;
+  return allListedSpecialties().find(s => (s.slug || 'general') === slug) ?? null;
 }
 
 export function generateStaticParams() {
-  return SITE.specialties.map(s => ({ specialty: s.slug || 'general' }));
+  return allListedSpecialties().map(s => ({ specialty: s.slug || 'general' }));
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
@@ -70,7 +70,7 @@ export default async function SpecialtyPage({ params }: PageProps) {
           {def.blurb ? <p className="text-ink-muted mt-2.5 max-w-2xl">{def.blurb}</p> : null}
 
           <div className="flex flex-wrap gap-1.5 mt-6">
-            {SITE.specialties.map(s => {
+            {allListedSpecialties().map(s => {
               const slug = s.slug || 'general';
               const active = slug === specialty;
               return (

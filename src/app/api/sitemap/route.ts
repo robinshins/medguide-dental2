@@ -1,6 +1,6 @@
 import { getBaseUrl } from '@/lib/site-url';
 import { SITE } from '@/lib/site.config';
-import { getAllArticleSlugs } from '@/lib/articles';
+import { allListedSpecialties, getAllArticleSlugs } from '@/lib/articles';
 import { getAllBlogPosts } from '@/lib/blog';
 import { LANGS, localePath } from '@/lib/i18n';
 
@@ -46,7 +46,7 @@ export async function GET() {
     { url: `${baseUrl}/blog`, changeFrequency: 'weekly', priority: 0.6 },
   ];
 
-  for (const s of SITE.specialties) {
+  for (const s of allListedSpecialties()) {
     entries.push({
       url: `${baseUrl}/s/${s.slug || 'general'}`,
       changeFrequency: 'daily',
@@ -90,7 +90,7 @@ export async function GET() {
     const slugs = perLang[i];
     if (!slugs.length) return;
     entries.push({ url: `${baseUrl}${localePath(lang)}`, changeFrequency: 'daily', priority: 0.7 });
-    for (const s of SITE.specialties) {
+    for (const s of allListedSpecialties()) {
       entries.push({
         url: `${baseUrl}${localePath(lang, `s/${s.slug || 'general'}`)}`,
         changeFrequency: 'daily',

@@ -84,6 +84,8 @@ export async function saveArticle(article: Article): Promise<void> {
   const promoted = getPromotedHospital(article);
   if (promoted) hospitals = pinPromotedFirst(hospitals, promoted);
   article = { ...article, hospitals };
+  // 다시 써도 publishedAt은 유지된다(publish.ts). 갱신일은 updatedAt으로 남겨 dateModified·화면에 쓴다.
+  article = { ...article, updatedAt: new Date().toISOString() };
   // Document id IS the slug — no language, no category prefix.
   await db.collection(ARTICLES_COLLECTION).doc(article.slug).set(article);
   const summary = toSummary(article);

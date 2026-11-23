@@ -3,7 +3,7 @@ import Link from 'next/link';
 import type { Metadata } from 'next';
 import { SITE } from '@/lib/site.config';
 import { getBaseUrl } from '@/lib/site-url';
-import { getArticles } from '@/lib/articles';
+import { allListedSpecialties, getArticles } from '@/lib/articles';
 import { UI, LANG_META, langFromSegment, localePath, specialtyLabel } from '@/lib/i18n';
 
 /** /en/s/lasik — 번역 언어의 진료항목 목록. */
@@ -17,7 +17,7 @@ export const revalidate = 21600;
 const baseUrl = getBaseUrl();
 
 const findSpecialty = (slug: string) =>
-  SITE.specialties.find(s => (s.slug || 'general') === slug) ?? null;
+  allListedSpecialties().find(s => (s.slug || 'general') === slug) ?? null;
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { seg, specialty } = await params;

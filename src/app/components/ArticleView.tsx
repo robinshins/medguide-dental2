@@ -2,10 +2,10 @@ import { notFound } from 'next/navigation';
 import { getBaseUrl } from '@/lib/site-url';
 import Link from 'next/link';
 import type { Metadata } from 'next';
-import { getTranslatedArticle, getLatestArticles, getAvailableLangs } from '@/lib/articles';
+import { getTranslatedArticle, getLatestArticles, getAvailableLangs, getArticles } from '@/lib/articles';
 import { SITE } from '@/lib/site.config';
 import { looksRestricted } from '@/lib/restricted';
-import type { Article, HospitalInfo } from '@/lib/types';
+import type { Article, ArticleSummary, HospitalInfo } from '@/lib/types';
 import Comments from '@/app/components/Comments';
 import { UI, LANG_META, localePath, type AnyLang, type Lang } from '@/lib/i18n';
 import { CARD, localizeHours, localizeSpecialists, romanize, hasHangul } from '@/lib/hospital-i18n';
@@ -79,7 +79,7 @@ function buildJsonLd(article: Article, hospitals: HospitalInfo[], lang: AnyLang)
       description: article.metaDescription,
       keywords: [article.keyword, article.region, article.specialty].filter(Boolean).join(', '),
       datePublished: article.publishedAt,
-      dateModified: article.publishedAt,
+      dateModified: article.updatedAt || article.publishedAt,
       author: { '@type': 'Organization', name: SITE.siteName, url: baseUrl },
       publisher: {
         '@type': 'Organization',
@@ -239,11 +239,28 @@ export async function ArticleView({ slug, lang }: { slug: string; lang: AnyLang 
   const hospitals = (article.hospitals || []).filter(h => !looksRestricted(h.name));
   const schemas = buildJsonLd(article, hospitals, lang);
   const specialtyLabel = article.specialtySlug === 'general' ? SITE.categoryKo : article.specialty;
-  const related = (await getLatestArticles(7, lang)).filter(a => a.slug !== article.slug).slice(0, 4);
+  // 연관 글: 같은 지역의 다른 진료 → 같은 진료의 다른 지역 → 최신 글 순. 사이트 전체 최신 글만
+  // 걸던 때는 목록에 없는 진료의 글이 어디에서도 링크되지 않았다(2026-11-23).
+  let pool: ArticleSummary[] = [];
+  try { pool = await getArticles(undefined, undefined, lang); } catch { /* build-time without creds */ }
+  const others = pool.filter(a => a.slug !== article.slug);
+  const sameRegion = others.filter(a => a.region === article.region).slice(0, 4);
+  const sameSpecialty = others
+    .filter(a => a.specialtySlug === article.specialtySlug && a.region !== article.region)
+    .slice(0, 3);
+  const shown = new Set([...sameRegion, ...sameSpecialty].map(a => a.slug));
+  const latest = sameRegion.length + sameSpecialty.length >= 4
+    ? []
+    : (await getLatestArticles(7, lang))
+        .filter(a => a.slug !== article.slug && !shown.has(a.slug))
+        .slice(0, 4 - sameRegion.length - sameSpecialty.length);
 
   let available: Lang[] = [];
   try { available = await getAvailableLangs(slug); } catch { /* */ }
   const published = new Date(article.publishedAt).toLocaleDateString(meta.htmlLang);
+  const modifiedAt = article.updatedAt || article.publishedAt;
+  const modified = new Date(modifiedAt).toLocaleDateString(meta.htmlLang);
+  const wasUpdated = modified !== published;
 
   // <html lang>은 루트 레이아웃이 "ko"로 고정한다 — 루트 레이아웃은 라우트 파라미터를
   // 받을 수 없고, 헤더로 우회하면 정적 생성이 통째로 풀린다. 대신 번역 본문 트리에
@@ -271,6 +288,15 @@ export async function ArticleView({ slug, lang }: { slug: string; lang: AnyLang 
             <span>{SITE.siteName}</span>
             <span>·</span>
             <time dateTime={article.publishedAt}>{published}</time>
+            {wasUpdated ? (
+              <>
+                <span>·</span>
+                <span>
+                  {lang === 'ko' ? '최종 업데이트 ' : 'Updated '}
+                  <time dateTime={modifiedAt}>{modified}</time>
+                </span>
+              </>
+            ) : null}
           </div>
 
           {(available.length > 0 || lang !== 'ko') ? (
@@ -325,23 +351,37 @@ export async function ArticleView({ slug, lang }: { slug: string; lang: AnyLang 
           <p>
             {lang === 'ko' ? (
               <>이 글은 네이버 플레이스 방문자 리뷰, 카카오맵·구글맵 평점, 건강보험심사평가원 공개 정보를
-              수집해 작성했습니다. 리뷰와 평점은 수집 시점({published})
+              수집해 작성했습니다. 리뷰와 평점은 수집 시점({modified})
               기준이며 이후 변동될 수 있습니다. 의료 선택은 반드시 전문의 상담을 거치시기 바랍니다.</>
             ) : (
               <>Compiled from Naver Place visitor reviews, KakaoMap and Google Maps ratings, and public
-              HIRA records, as of {published}. Ratings and review counts change over time.
+              HIRA records, as of {modified}. Ratings and review counts change over time.
               {' '}{ui.disclaimer}</>
             )}
           </p>
         </section>
 
-        {related.length > 0 ? (
-          <section className="mt-12">
-            <h2 className="text-lg font-bold text-ink mb-4">
-              {lang === 'ko' ? '함께 볼 만한 글' : ui.latestArticles}
-            </h2>
+        {[
+          {
+            key: 'region',
+            items: sameRegion,
+            title: lang === 'ko' ? `${article.region}의 다른 ${SITE.categoryKo} 정보` : `More in ${article.region}`,
+          },
+          {
+            key: 'specialty',
+            items: sameSpecialty,
+            title: lang === 'ko' ? `다른 지역의 ${specialtyLabel}` : `${specialtyLabel} in other areas`,
+          },
+          {
+            key: 'latest',
+            items: latest,
+            title: lang === 'ko' ? '함께 볼 만한 글' : ui.latestArticles,
+          },
+        ].filter(g => g.items.length > 0).map(g => (
+          <section key={g.key} className="mt-12">
+            <h2 className="text-lg font-bold text-ink mb-4">{g.title}</h2>
             <ul className="space-y-2.5">
-              {related.map(a => (
+              {g.items.map(a => (
                 <li key={a.slug}>
                   <Link href={localePath(lang, a.slug)} className="text-brand-600 hover:text-brand-800 underline underline-offset-2">
                     {a.title}
@@ -350,7 +390,7 @@ export async function ArticleView({ slug, lang }: { slug: string; lang: AnyLang 
               ))}
             </ul>
           </section>
-        ) : null}
+        ))}
 
         <div className="mt-14">
           {/* 댓글은 언어별로 분리한다 — 한국어 독자와 영어 독자가 같은 스레드를 보면

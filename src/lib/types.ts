@@ -73,6 +73,8 @@ export interface Article {
   content: string;         // HTML
   hospitals: HospitalInfo[];
   publishedAt: string;
+  /** 마지막으로 다시 쓰거나 저장한 시각. 다시 써도 publishedAt은 유지되므로 갱신일은 여기로 본다. */
+  updatedAt?: string;
 }
 
 export type ArticleSummary = Pick<

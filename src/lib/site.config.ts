@@ -35,6 +35,18 @@ export const SITE: SiteConfig = {
     { name: '충치치료', slug: 'cavity', blurb: '레진·인레이·크라운의 적용 기준' },
   ],
 
+  // 목록·사이트맵·/s 페이지에만 쓰는 진료(키워드 시딩·홈·헤더에는 안 씀). 지정 지역 글로만 발행돼
+  // specialties에 넣으면 전국 큐가 불어나지만, 빠지면 글이 사이트맵·목록 어디에도 안 나온다(2026-11-23).
+  listedSpecialties: [
+    { name: '신경치료', slug: 'root-canal', blurb: '자연치아를 살리는 근관치료의 횟수와 크라운까지의 과정' },
+    { name: '레진', slug: 'resin', blurb: '치아색 레진으로 때우는 범위와 건강보험 적용 기준' },
+    { name: '미백', slug: 'whitening', label: '치아미백', blurb: '전문가 미백의 방식·횟수와 시림 관리' },
+    { name: '라미네이트', slug: 'laminate', blurb: '앞니 모양·색을 바꾸는 얇은 세라믹의 삭제량과 수명' },
+    { name: '무삭제라미네이트', slug: 'no-prep-laminate', blurb: '치아를 거의 깎지 않고 붙이는 라미네이트의 조건' },
+    { name: '심미치료', slug: 'aesthetic', blurb: '앞니 모양·색·틈을 다듬는 레진·라미네이트·미백 비교' },
+    { name: '턱관절', slug: 'tmj', blurb: '턱 소리·통증·입 벌림 제한의 진단과 치료 순서' },
+  ],
+
   categoryHints: ['치과'],
   clinicNameSuffixes: ['치과', '치과의원', '치과병원'],
 

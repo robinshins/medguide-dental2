@@ -4,12 +4,21 @@ import { ARTICLES_COLLECTION, INDEX_COLLECTION, articleDocId, indexShardId } fro
 import { LATEST_SHARD } from './types';
 import type { Article, ArticlesIndex, ArticleSummary, TranslatedArticle } from './types';
 import { SITE } from './site.config';
+import type { SpecialtyDef } from './site.types';
 import { LANGS, type AnyLang, type Lang } from './i18n';
 
 const CACHE_REVALIDATE = 21600; // 6h — invalidated eagerly by /api/revalidate on publish
 const CACHE_TAG = 'articles';
 
 export type { ArticleSummary } from './types';
+
+/**
+ * 목록·사이트맵·연관 글이 읽는 진료 전체: 키워드 시딩용 `specialties` + 목록 전용 `listedSpecialties`.
+ * 키워드 생성(keywords.ts)은 이 함수를 쓰지 않는다 — 큐가 진료 수만큼 불어나지 않게.
+ */
+export function allListedSpecialties(): SpecialtyDef[] {
+  return [...SITE.specialties, ...(SITE.listedSpecialties ?? [])];
+}
 
 async function readShard(specialtySlug: string, lang: AnyLang = 'ko'): Promise<ArticleSummary[] | null> {
   const snap = await db.collection(INDEX_COLLECTION).doc(indexShardId(specialtySlug, lang)).get();
@@ -48,7 +57,7 @@ export const getArticles = unstable_cache(
       items = (await readShard(specialtySlug, lang)) ?? [];
     } else {
       const shards = await Promise.all(
-        SITE.specialties.map(s => readShard(s.slug || 'general', lang))
+        allListedSpecialties().map(s => readShard(s.slug || 'general', lang))
       );
       items = shards.flatMap(s => s ?? []);
       items.sort((a, b) => (b.publishedAt || '').localeCompare(a.publishedAt || ''));
@@ -119,11 +128,20 @@ export const getAvailableLangs = unstable_cache(
  * 발견하는 유일한 경로(IndexNow 미지원)라서 캐시 계층을 믿지 않고 매번 Firestore를
  * 읽는다. 호출 빈도는 api/sitemap/route.ts의 CDN 캐시(s-maxage)가 묶는다.
  */
+export interface ArticleSlugEntry {
+  slug: string;
+  publishedAt?: string;
+  title?: string;
+  region?: string;
+  specialty?: string;
+  specialtySlug?: string;
+}
+
 export async function getAllArticleSlugs(
   lang: AnyLang = 'ko'
-): Promise<{ slug: string; publishedAt?: string }[]> {
+): Promise<ArticleSlugEntry[]> {
   const shards = await Promise.all(
-    SITE.specialties.map(s => readShard(s.slug || 'general', lang))
+    allListedSpecialties().map(s => readShard(s.slug || 'general', lang))
   );
 
   if (shards.every(s => s === null)) {
@@ -141,12 +159,19 @@ export async function getAllArticleSlugs(
   }
 
   const seen = new Set<string>();
-  const out: { slug: string; publishedAt?: string }[] = [];
+  const out: ArticleSlugEntry[] = [];
   for (const items of shards) {
     for (const a of items ?? []) {
       if (seen.has(a.slug)) continue;
       seen.add(a.slug);
-      out.push({ slug: a.slug, publishedAt: a.publishedAt });
+      out.push({
+        slug: a.slug,
+        publishedAt: a.publishedAt,
+        title: a.title,
+        region: a.region,
+        specialty: a.specialty,
+        specialtySlug: a.specialtySlug,
+      });
     }
   }
   return out;
@@ -156,7 +181,7 @@ export async function getAllArticleSlugs(
 export const getSpecialtyCounts = unstable_cache(
   async (lang: AnyLang = 'ko'): Promise<Record<string, number>> => {
     const entries = await Promise.all(
-      SITE.specialties.map(async s => {
+      allListedSpecialties().map(async s => {
         const slug = s.slug || 'general';
         const snap = await db.collection(INDEX_COLLECTION).doc(indexShardId(slug, lang)).get();
         return [slug, (snap.data() as ArticlesIndex | undefined)?.count ?? 0] as const;
