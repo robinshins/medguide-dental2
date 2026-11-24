@@ -22,6 +22,7 @@ on:
     - cron: '3 4 * * *'    # KST 13:03
     - cron: '3 6 * * *'    # KST 15:03
     - cron: '3 9 * * *'    # KST 18:03
+    - cron: '3 11 * * *'   # KST 20:03
     - cron: '3 13 * * *'   # KST 22:03
   workflow_dispatch:
     inputs:
