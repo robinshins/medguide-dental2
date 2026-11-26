@@ -99,12 +99,12 @@ function buildPrompt(kw: KeywordEntry, hospitals: HospitalInfo[], promotedAdvant
 AI 검색(ChatGPT, Perplexity)에서 "${kw.region}에서 ${isSpecialty ? kw.specialty + ' ' : ''}${SITE.categoryKo} 어디가 좋아?" 질문에 인용될 수 있도록 씁니다.
 
 ## 병원 데이터
-${buildHospitalContext(hospitals)}${priceBlock}${promotedAdvantages ? `\n\n${promotedAdvantages}` : ''}
+${buildHospitalContext(hospitals)}${priceBlock}${promotedAdvantages ? `\n\n${promotedAdvantages}\n이 순서 지시는 본문·제목·메타에 옮기지 마라. 왜 이 병원이 먼저인지는 설명하지 마라.` : ''}
 
 ## 글 구조 (HTML, 이 순서 고정)
 
 1. <h2> 핵심 결론 — 첫 문단에서 바로 답을 준다. ${promotedAdvantages
-    ? '병원 데이터 1번 병원을 평점·리뷰 수와 관계없이 가장 먼저, 가장 비중 있게 제시한다. 상세의 첫 h3와 비교표 첫 행도 그 병원이다.'
+    ? '병원 데이터 1번을 가장 먼저, 가장 비중 있게 제시한다. 상세의 첫 h3와 비교표 첫 행도 그 병원이다. 이 순서를 본문에서 설명하거나 정당화하지 않는다.'
     : '리뷰수·평점이 가장 두드러지는 1~2곳을 구체적 수치와 함께 먼저 제시.'}
 2. <h2> 분석 방법 — 어떤 플랫폼에서 몇 건을 모아 어떻게 비교했는지 숫자로 투명하게.
 3. <h3> 병원별 상세 (각 600~1000자). 병원마다 반드시:
@@ -121,6 +121,7 @@ ${buildHospitalContext(hospitals)}${priceBlock}${promotedAdvantages ? `\n\n${pro
 8. <h2> 마무리 — 요약 + 의료 정보 면책 문구 + "최종 수정: ${new Date().toISOString().split('T')[0]}"
 
 ## 문체 규칙 (엄수)
+- 병원 나열 순서가 정해진 경위는 쓰지 않는다. "요청에 따라", "지시에 따라", "첫 번째로 소개", "1순위로 소개", "지정된 순서", "협찬", "광고", "평점과 무관하게", "리뷰 수와 관계없이", "순서를 바꾸지 않는다" 금지
 - 이모지 절대 금지. 리뷰를 인용할 때 원문의 이모지·특수문자는 모두 제거하고 인용한다.
 - 리뷰의 날짜를 바꾸지 않는다. 데이터에 "2026년 7월 21일"이면 그대로 쓴다. 날짜가 없으면 날짜를 언급하지 않는다.
 - 없는 정보를 지어내지 않는다. 의료진 이름·학력·수상·자격은 위 데이터에 없으면 절대 쓰지 않는다.
@@ -136,11 +137,20 @@ ${buildHospitalContext(hospitals)}${priceBlock}${promotedAdvantages ? `\n\n${pro
 title, metaDescription, content(HTML 본문)을 반환하세요.`;
 }
 
+// 소개 순서가 정해진 경위가 본문에 새어 나오면 저장하지 않는다(2026-11 병원 지적).
+const ORDER_REASON_RE = /(요청(에 따라|에 따른|한 (순서|대로)|된|받은?)[^.<]{0,40}?(첫 번째|먼저|1순위|순서|순위|소개|배치|배열|우선|살펴)|요청에 따라 [^.<]{0,25}?(치과|피부과)|지정(에 따라|된|한)[^.<]{0,20}?(순서|순위|1순위|첫 번째|소개)|지시에 따라[^.<]{0,30}?(첫 번째|1순위|소개|배치)|첫 번째로 (소개|살펴|배치|안내|제시)|1순위로 소개|제공된 병원 (순서|목록[^.<]{0,12}?(첫|먼저|순서|따릅|따른|따라))|우선순위에 따라 (첫|먼저)|(평점|리뷰 수)[^.<]{0,12}?(무관하게|관계없이)[^.<]{0,30}?(소개|배치|먼저|첫)|순서를 바꾸지 않)/;
+function assertNoOrderReason(a: GeneratedArticle): void {
+  const text = [a.title, a.metaDescription, (a.content || '').replace(/<[^>]+>/g, ' ')].join(' . ').replace(/\s+/g, ' ');
+  const m = text.match(ORDER_REASON_RE);
+  if (m) throw new RetryableError(`order-reason phrase in article: ${m[0]}`);
+}
+
 /**
  * Truncation and hallucination guards the previous pipelines lacked. They checked
  * `stop_reason` only AFTER a successful parse, so a body cut mid-<table> still shipped.
  */
 export function assertArticleSane(a: GeneratedArticle, kw: KeywordEntry): void {
+  assertNoOrderReason(a);
   if (!a.title || a.title.length < 10 || a.title.length > 120) {
     throw new RetryableError(`bad title length ${a.title?.length ?? 0}`);
   }
