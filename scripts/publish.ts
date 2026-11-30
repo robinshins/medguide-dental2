@@ -21,7 +21,7 @@ import {
 } from './lib/store';
 import { saveArticle, saveTranslation } from './lib/store';
 import { looksRestricted } from '../src/lib/restricted';
-import { ensurePromotedFirst, getPromotedHospital } from './lib/promoted';
+import { ensurePromotedFirst, getPromotedHospital, isPromotedMatch } from './lib/promoted';
 import { db } from '../src/lib/firebase';
 import { ARTICLES_COLLECTION } from '../src/lib/collections';
 import { pickRecommended } from './lib/recommend';
@@ -204,6 +204,7 @@ async function publishOne(browser: Browser, kw: KeywordEntry): Promise<Article |
   let hospitals = await collectHospitals(browser, kw);
   const promoted = getPromotedHospital(kw);
   if (promoted) hospitals = await ensurePromotedFirst(browser, hospitals, promoted);
+  if (promoted?.overrides && hospitals[0] && isPromotedMatch(hospitals[0], promoted)) Object.assign(hospitals[0], promoted.overrides);
   if (hospitals.length === 0 || (!promoted && hospitals.length < MIN_HOSPITALS)) {
     const status = await giveUp(kw, `only ${hospitals.length} hospitals (min ${promoted ? 1 : MIN_HOSPITALS})`);
     console.log(`  [skip] ${hospitals.length} hospitals → ${status}`);

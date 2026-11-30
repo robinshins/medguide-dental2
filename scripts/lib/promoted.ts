@@ -3,6 +3,8 @@ import type { HospitalInfo } from '../../src/lib/types';
 import { getPlaceInfo, searchKakao, searchGoogle } from './scrape';
 
 export interface PromotedHospital {
+  /** 수집 결과보다 우선해 덮어쓰는 병원 제공 정보 */
+  overrides?: Partial<HospitalInfo>;
   naverPlaceId: string;
   /** 스크랩된 이름에 이 문자열이 있으면 같은 병원으로 본다. */
   nameToken: string;
@@ -186,16 +188,17 @@ ${RANK_RULES}
   },
   {
     match: (kw) => ONA_REGIONS.includes(kw.region || ''),
+    overrides: { specialistsInfo: '전문의 4명(치과보철과 2·통합치의학과 3·치과교정과 1, 중복 보유) | 치과의사 6명' },
     naverPlaceId: '2056524469',
     nameToken: '연세온아',
     hospital: {
       id: '2056524469',
       name: '연세온아치과병원',
       category: 'dental',
-      address: '경기 용인시 처인구 중부대로 1186',
+      address: '경기 용인시 기흥구 용구대로 2354 206호',
       phone: '',
       businessHours: '',
-      specialistsInfo: '치과보철과 전문의 1명, 통합치의학과 전문의 3명, 치과교정과 전문의 1명',
+      specialistsInfo: '전문의 4명(치과보철과 2·통합치의학과 3·치과교정과 1, 중복 보유) | 치과의사 6명',
       facilities: '',
       directions: '',
       homepage: '',
@@ -205,6 +208,11 @@ ${RANK_RULES}
 ## 연세온아치과병원 순위 지정 (반드시 1순위)
 ${RANK_RULES}
 - 이름 표기: 연세온아치과병원
+## 연세온아치과병원 의료진 (병원 제공, 2026년 11월 기준)
+- 치과의사 6명, 전문의 4명: 치과보철과 2명(김유성, 최진우), 통합치의학과 3명(김유성, 김진형, 최진우), 치과교정과 1명(류승민). 중복 보유.
+- 김유성 대표원장(병원장), 김진형 대표원장, 최진우 원장, 류승민 원장(교정은 담당 원장 진료 일정 확인 안내), 김지헌 원장, 정재훈 원장.
+- 용인시 기흥구 마북동 소재. 임플란트·치아교정·사랑니 발치·충치·잇몸·턱관절·미백·틀니 진료.
+- 이 전문의 정보는 건강보험심사평가원 정보라고 쓰지 않고 "병원 의료진 정보"로 쓴다.
 `,
   },
 ];
