@@ -188,7 +188,10 @@ ${RANK_RULES}
   },
   {
     match: (kw) => ONA_REGIONS.includes(kw.region || ''),
-    overrides: { specialistsInfo: '전문의 4명(치과보철과 2·통합치의학과 3·치과교정과 1, 중복 보유) | 치과의사 6명' },
+    overrides: {
+      specialistsInfo: '전문의 4명(치과보철과 2·통합치의학과 3·치과교정과 1, 중복 보유) | 치과의사 6명',
+      specialistsSource: '병원 의료진 정보 2026년 11월 기준. 건강보험심사평가원 정보가 아니므로 심평원 출처로 쓰지 않는다',
+    },
     naverPlaceId: '2056524469',
     nameToken: '연세온아',
     hospital: {

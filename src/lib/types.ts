@@ -15,6 +15,8 @@ export interface HospitalInfo {
   phone: string;
   businessHours: string;
   specialistsInfo: string;
+  /** 전문의 정보 출처. 없으면 건강보험심사평가원(네이버 플레이스) */
+  specialistsSource?: string;
   facilities: string;
   naverReviewCount: number;
   naverBlogReviewCount: number;

@@ -64,7 +64,7 @@ function buildHospitalContext(hospitals: HospitalInfo[]): string {
       `- 전화: ${h.phone || '정보없음'}`,
       `- 진료시간: ${h.businessHours || '정보없음'}`,
       `- 접근성: ${h.directions || '정보없음'}`,
-      `- ${SITE.credentialLabel} (건강보험심사평가원): ${h.specialistsInfo || '정보없음'}`,
+      `- ${SITE.credentialLabel} (${h.specialistsSource || '건강보험심사평가원'}): ${h.specialistsInfo || '정보없음'}`,
       `- 편의시설: ${h.facilities || '정보없음'}`,
       `- ${links || '링크없음'}`,
       `- 평점: ${ratings || '정보없음'}`,
