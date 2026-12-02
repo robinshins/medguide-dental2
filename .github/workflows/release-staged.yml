@@ -1,0 +1,38 @@
+name: Release Staged Articles
+
+# 미리 써 둔 글을 하루 4편(1회 1편) 공개한다. 대기 글이 없으면 아무것도 하지 않는다.
+on:
+  schedule:
+    - cron: '33 1 * * *'   # KST 10:33
+    - cron: '33 5 * * *'   # KST 14:33
+    - cron: '33 8 * * *'   # KST 17:33
+    - cron: '33 12 * * *'  # KST 21:33
+  workflow_dispatch:
+    inputs:
+      count:
+        description: 'articles to release'
+        default: '1'
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+      - run: npm ci
+      - name: Firebase service account
+        run: echo '${{ secrets.FIREBASE_SERVICE_ACCOUNT }}' > medicalkorea-2205a-firebase-adminsdk-fbsvc-70fd6e21f4.json
+      - name: Release
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+        run: npx tsx scripts/release-staged.ts --count=${{ github.event.inputs.count || 1 }}
+      - name: Submit IndexNow
+        env:
+          NEXT_PUBLIC_SITE_URL: ${{ vars.SITE_URL }}
+        run: npx tsx scripts/indexnow-submit.ts
+        continue-on-error: true

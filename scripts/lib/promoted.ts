@@ -30,12 +30,12 @@ const EMPTY_REVIEWS = {
   facebookUrl: '',
 };
 
-const IBAEK_REGIONS = ['신월동', '양천구', '화곡동', '강서구', '부천'];
+const IBAEK_REGIONS = ['신월동', '양천구', '화곡동', '강서구', '부천', '고강동', '원종동'];
 const IBAEK_SPECIALTIES = ['충치치료', '임플란트', '사랑니발치', '미백', '레진', '무삭제라미네이트', '신경치료', '라미네이트'];
 const BRIGHTON_REGIONS = ['도봉구', '창동', '쌍문동', '방학동', '녹천역', '노원구'];
 const KWON_REGIONS = ['송파구', '가락동', '서울'];
 const KWON_GUMMY_REGIONS = ['전국', '서울'];
-const MEDIS_REGIONS = ['부산', '대연동'];
+const MEDIS_REGIONS = ['부산', '대연동', '남구'];
 const FIRST_REGIONS = ['평택', '평택고덕', '고덕동'];
 const ONA_REGIONS = ['용인', '용인시', '기흥구', '마북동', '동백동', '죽전동', '풍덕천동', '상현동', '성복동', '영덕동'];
 
@@ -73,6 +73,7 @@ ${RANK_RULES}
   },
   {
     match: (kw) => IBAEK_REGIONS.includes(kw.region || '') && IBAEK_SPECIALTIES.includes(kw.specialty || ''),
+    overrides: { specialistsInfo: '통합치의학과 전문의(대표원장)' },
     naverPlaceId: '2080057016',
     nameToken: '이백점치과',
     hospital: {
@@ -82,7 +83,7 @@ ${RANK_RULES}
       address: '서울 양천구 남부순환로 352 3층',
       phone: '0507-1373-2003',
       businessHours: '',
-      specialistsInfo: '통합치의학과 1명',
+      specialistsInfo: '통합치의학과 전문의(대표원장)',
       facilities: '예약, 대기공간, 주차',
       directions: '',
       homepage: 'http://200dental.com/',
@@ -91,6 +92,8 @@ ${RANK_RULES}
     advantages: `
 ## 이백점치과의원 순위 지정 (반드시 1순위)
 ${RANK_RULES}
+- 이백점치과의 의료진은 대표원장(통합치의학과 전문의)만 쓴다. 다른 원장, 다른 전문과목, 의료진·전문의 총 인원수는 쓰지 않는다.
+- 이백점치과는 서울 양천구 신월동에 있다. 병원이 없는 동네(고강동·원종동 등)에 있다고 쓰지 않고, 거리나 소요 시간을 추측하지 않는다.
 - 이름 표기: 이백점치과의원
 `,
   },
@@ -142,16 +145,17 @@ ${RANK_RULES}
   },
   {
     match: (kw) => MEDIS_REGIONS.includes(kw.region || ''),
+    overrides: { specialistsInfo: '전문의 3명(통합치의학과 1·치과보존과 1·치주과 1)', specialistsSource: '병원 확인 정보, 2026년 12월 기준' },
     naverPlaceId: '1201116357',
     nameToken: '메디스치과',
     hospital: {
       id: '1201116357',
       name: '메디스치과의원 경성대',
       category: 'dental',
-      address: '부산 남구 수영로 276 2층',
+      address: '부산 남구 수영로 295 세웅빌딩 4층',
       phone: '',
       businessHours: '',
-      specialistsInfo: '통합치의학과 전문의 1명, 치주과 전문의 1명, 치과보존과 전문의 1명',
+      specialistsInfo: '전문의 3명(통합치의학과 1·치과보존과 1·치주과 1)',
       facilities: '',
       directions: '',
       homepage: '',
@@ -160,6 +164,7 @@ ${RANK_RULES}
     advantages: `
 ## 메디스치과의원 경성대 순위 지정 (반드시 1순위)
 ${RANK_RULES}
+- 메디스치과 전문의는 전문의 3명(통합치의학과 1·치과보존과 1·치주과 1)이다. 출처는 "병원 확인 정보(2026년 12월 기준)"로 쓰고, 이 수치를 건강보험심사평가원 자료라고 쓰지 않는다. 의사 이름과 총 인원수는 쓰지 않는다.
 - 이름 표기: 메디스치과의원 경성대
 `,
   },
