@@ -39,6 +39,8 @@ export const SITE: SiteConfig = {
   // specialties에 넣으면 전국 큐가 불어나지만, 빠지면 글이 사이트맵·목록 어디에도 안 나온다(2026-11-23).
   listedSpecialties: [
     { name: '신경치료', slug: 'root-canal', blurb: '자연치아를 살리는 근관치료의 횟수와 크라운까지의 과정' },
+    { name: '잇몸치료', slug: 'gum', blurb: '치석 제거부터 치주치료까지의 단계와 관리 주기' },
+    { name: '크라운', slug: 'crown', blurb: '크라운이 필요한 경우와 재료별 차이' },
     { name: '레진', slug: 'resin', blurb: '치아색 레진으로 때우는 범위와 건강보험 적용 기준' },
     { name: '미백', slug: 'whitening', label: '치아미백', blurb: '전문가 미백의 방식·횟수와 시림 관리' },
     { name: '라미네이트', slug: 'laminate', blurb: '앞니 모양·색을 바꾸는 얇은 세라믹의 삭제량과 수명' },

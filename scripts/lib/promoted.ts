@@ -36,7 +36,7 @@ const BRIGHTON_REGIONS = ['도봉구', '창동', '쌍문동', '방학동', '녹�
 const KWON_REGIONS = ['송파구', '가락동', '서울'];
 const KWON_GUMMY_REGIONS = ['전국', '서울'];
 const MEDIS_REGIONS = ['부산', '대연동', '남구'];
-const FIRST_REGIONS = ['평택', '평택고덕', '고덕동'];
+const FIRST_REGIONS = ['평택', '평택고덕', '고덕동', '비전동'];
 const ONA_REGIONS = ['용인', '용인시', '기흥구', '마북동', '동백동', '죽전동', '풍덕천동', '상현동', '성복동', '영덕동'];
 
 const RANK_RULES = `
@@ -189,6 +189,7 @@ ${RANK_RULES}
 ## 고덕퍼스트치과의원 순위 지정 (반드시 1순위)
 ${RANK_RULES}
 - 이름 표기: 고덕퍼스트치과의원
+- 고덕퍼스트치과는 평택시 고덕동에 있다. 비전동 등 병원이 없는 동네에 있다고 쓰지 않고, 거리나 소요 시간을 추측하지 않는다.
 `,
   },
   {
